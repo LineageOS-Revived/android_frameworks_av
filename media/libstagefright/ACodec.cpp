@@ -3390,6 +3390,12 @@ status_t ACodec::setPortBufferNum(OMX_U32 portIndex, int bufferNum) {
     if (err != OK) {
         return err;
     }
+    // Some vendor components (e.g. the Spreadtrum OMX codecs) abort on a
+    // count below their minimum instead of rejecting it, so never ask for
+    // less than the component says it needs
+    if ((OMX_U32)bufferNum < def.nBufferCountMin) {
+        bufferNum = def.nBufferCountMin;
+    }
     def.nBufferCountActual = bufferNum;
     err = mOMX->setParameter(
         mNode, OMX_IndexParamPortDefinition, &def, sizeof(def));
